@@ -1,0 +1,80 @@
+@model HrLeaveViewModel
+@{
+    ViewData["Title"] = "HR Leave Approval";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">HR Operations</p>
+            <h1 class="dashboard-title mb-2">Final Leave Approval</h1>
+            <p class="dashboard-subtitle mb-0">Validate manager-approved requests and update employee leave balances.</p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="Index">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (!Model.PendingRequests.Any())
+{
+    <div class="dashboard-card">
+        <p class="dashboard-card-text mb-0">No requests awaiting HR approval.</p>
+    </div>
+}
+else
+{
+    @foreach (var item in Model.PendingRequests)
+    {
+        <div class="dashboard-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <div>
+                    <h5 class="dashboard-card-title mb-1">@item.EmployeeName</h5>
+                    <small class="dashboard-card-text">@item.EmployeeNumber · @item.DepartmentName</small>
+                </div>
+                <span class="dashboard-card-status">@item.Status</span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-2"><strong>Type</strong><br />@item.LeaveType</div>
+                <div class="col-md-3"><strong>Period</strong><br />@item.StartDate.ToString("dd MMM yyyy") – @item.EndDate.ToString("dd MMM yyyy")</div>
+                <div class="col-md-1"><strong>Days</strong><br />@item.TotalDays</div>
+                <div class="col-md-6"><strong>Reason</strong><br />@item.Reason</div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(item.ManagerComments))
+            {
+                <p class="dashboard-card-text"><strong>Manager note:</strong> @item.ManagerComments</p>
+            }
+
+            <form asp-action="HrApprove" method="post" class="row g-2 align-items-end mb-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@item.Id" />
+                <div class="col-md-8">
+                    <label class="form-label">HR comments (optional)</label>
+                    <input type="text" name="comments" class="form-control" placeholder="Optional final note" />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-hrms-primary w-100">Finalize Approval</button>
+                </div>
+            </form>
+
+            <form asp-action="HrReject" method="post" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@item.Id" />
+                <div class="col-md-8">
+                    <label class="form-label">Rejection reason (required)</label>
+                    <input type="text" name="comments" class="form-control" placeholder="Reason for rejection" required />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-outline-danger w-100">Reject</button>
+                </div>
+            </form>
+        </div>
+    }
+}

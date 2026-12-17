@@ -1,0 +1,94 @@
+@model PayslipDetailsViewModel
+@{
+    ViewData["Title"] = "Payslip Details";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">@(Model.IsHrView ? "HR Operations" : "Employee Portal")</p>
+            <h1 class="dashboard-title mb-2">Payslip — @Model.PeriodDisplay</h1>
+            <p class="dashboard-subtitle mb-0">@Model.EmployeeName · @Model.EmployeeNumber · @Model.DepartmentName</p>
+        </div>
+        <div class="d-flex gap-2">
+            @if (Model.IsHrView)
+            {
+                <a class="btn btn-hrms-outline" asp-action="HrIndex" asp-route-year="@Model.Year" asp-route-month="@Model.Month">Back to Payroll</a>
+            }
+            else
+            {
+                <a class="btn btn-hrms-outline" asp-action="Index">Back to Payslips</a>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="dashboard-card h-100">
+            <h6 class="dashboard-card-title">Status</h6>
+            <p class="display-6 mb-1">@Model.Status</p>
+            <small class="dashboard-card-text">Processed @(Model.ProcessedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-card h-100">
+            <h6 class="dashboard-card-title">Net Salary</h6>
+            <p class="display-6 mb-0">@Model.NetSalary.ToString("C")</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-card h-100">
+            <h6 class="dashboard-card-title">Timecard Totals</h6>
+            <p class="mb-1">@Model.TotalActualHours.ToString("0.00") hours worked</p>
+            <p class="mb-1">@Model.TotalLateMinutes min late · @Model.UnexcusedAbsences absence(s)</p>
+            <p class="mb-0">@Model.ApprovedOvertimeHours.ToString("0.00")h overtime</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Earnings</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-6">Base salary (snapshot)</dt>
+                <dd class="col-sm-6 text-end">@Model.BaseSalarySnapshot.ToString("C")</dd>
+                <dt class="col-sm-6">Gross salary</dt>
+                <dd class="col-sm-6 text-end">@Model.GrossSalary.ToString("C")</dd>
+                <dt class="col-sm-6">Overtime pay</dt>
+                <dd class="col-sm-6 text-end text-success">+@Model.OvertimePay.ToString("C")</dd>
+                @if (Model.OtherAdditions > 0)
+                {
+                    <dt class="col-sm-6">Other additions</dt>
+                    <dd class="col-sm-6 text-end text-success">+@Model.OtherAdditions.ToString("C")</dd>
+                }
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Deductions</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-6">Late deduction</dt>
+                <dd class="col-sm-6 text-end text-danger">-@Model.LateDeduction.ToString("C")</dd>
+                <dt class="col-sm-6">Absence deduction</dt>
+                <dd class="col-sm-6 text-end text-danger">-@Model.AbsenceDeduction.ToString("C")</dd>
+                @if (Model.OtherDeductions > 0)
+                {
+                    <dt class="col-sm-6">Other deductions</dt>
+                    <dd class="col-sm-6 text-end text-danger">-@Model.OtherDeductions.ToString("C")</dd>
+                }
+                <dt class="col-sm-6 border-top pt-2 mt-2"><strong>Net salary</strong></dt>
+                <dd class="col-sm-6 text-end border-top pt-2 mt-2"><strong>@Model.NetSalary.ToString("C")</strong></dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-card mt-4">
+    <p class="dashboard-card-text mb-0">
+        This payslip was generated from a finalized monthly timecard.
+        Base salary reflects the amount at processing time; deductions use late minutes, unexcused absences, and approved overtime hours from that timecard.
+    </p>
+</div>

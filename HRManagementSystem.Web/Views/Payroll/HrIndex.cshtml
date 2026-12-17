@@ -1,0 +1,208 @@
+@model HrPayrollViewModel
+@{
+    ViewData["Title"] = "Payroll Processing";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">HR Operations</p>
+            <h1 class="dashboard-title mb-2">Payroll Processing</h1>
+            <p class="dashboard-subtitle mb-0">
+                @Model.PeriodDisplay · Attendance → timecard → finalize → payroll
+            </p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="HR">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="dashboard-card mb-4">
+    <h5 class="dashboard-card-title mb-3">How payroll works</h5>
+    <ol class="dashboard-card-text mb-0 ps-3">
+        <li><strong>Generate timecards</strong> — roll up completed attendance into monthly draft timecards.</li>
+        <li><strong>Finalize timecards</strong> — lock the month so attendance cannot change; required before payroll.</li>
+        <li><strong>Process payroll</strong> — calculate net pay from base salary, lateness, absences, and overtime.</li>
+    </ol>
+</div>
+
+<div class="dashboard-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">Month</label>
+            <input type="number" name="month" value="@Model.SelectedMonth" min="1" max="12" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Year</label>
+            <input type="number" name="year" value="@Model.SelectedYear" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-hrms-primary">Apply Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Active Staff</h6><p class="display-6 mb-0">@Model.ActiveEmployees</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">With Attendance</h6><p class="display-6 mb-0">@Model.EmployeesWithAttendance</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Draft Timecards</h6><p class="display-6 mb-0">@Model.DraftTimecards</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Ready for Payroll</h6><p class="display-6 mb-0">@Model.FinalizedWithoutPayroll</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Total Net Payroll</h6><p class="display-6 mb-0">@Model.TotalNetPayroll.ToString("C")</p></div></div>
+</div>
+
+<div class="dashboard-card mb-4">
+    <h5 class="dashboard-card-title mb-3">Bulk actions for @Model.PeriodDisplay</h5>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="SyncAllTimecards" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="year" value="@Model.SelectedYear" />
+            <input type="hidden" name="month" value="@Model.SelectedMonth" />
+            <button type="submit" class="btn btn-hrms-outline">
+                <i class="bi bi-arrow-repeat me-1"></i>1. Generate all timecards
+            </button>
+        </form>
+        <form asp-action="FinalizeAllTimecards" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="year" value="@Model.SelectedYear" />
+            <input type="hidden" name="month" value="@Model.SelectedMonth" />
+            <button type="submit" class="btn btn-hrms-outline">
+                <i class="bi bi-lock me-1"></i>2. Finalize all drafts
+            </button>
+        </form>
+        <form asp-action="ProcessAllPayroll" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="year" value="@Model.SelectedYear" />
+            <input type="hidden" name="month" value="@Model.SelectedMonth" />
+            <button type="submit" class="btn btn-hrms-primary">
+                <i class="bi bi-wallet2 me-1"></i>3. Process all payroll
+            </button>
+        </form>
+    </div>
+    <p class="dashboard-card-text mt-3 mb-0">
+        Payroll formula: base salary minus late/absence deductions plus overtime (1.5× hourly rate).
+        Hourly rate = base ÷ 160; absence day = base ÷ 22.
+    </p>
+</div>
+
+<div class="dashboard-card">
+    <h5 class="dashboard-card-title mb-3">Employee payroll status</h5>
+    <div class="table-responsive">
+        <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Base Salary</th>
+                    <th>Attendance</th>
+                    <th>Timecard</th>
+                    <th>Hours / Late / OT</th>
+                    <th>Payroll</th>
+                    <th>Net</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Rows.Any())
+            {
+                <tr>
+                    <td colspan="9" class="text-center dashboard-card-text">No active employees found.</td>
+                </tr>
+            }
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td>@row.EmployeeName<br /><small class="text-muted">@row.EmployeeNumber</small></td>
+                    <td>@row.DepartmentName</td>
+                    <td>@row.BaseSalary.ToString("C")</td>
+                    <td>@row.CompletedAttendanceDays day(s)</td>
+                    <td>
+                        @if (row.TimecardStatus == "None")
+                        {
+                            <span class="dashboard-card-text-muted">@row.TimecardStatusDisplay</span>
+                        }
+                        else if (row.TimecardStatus == "Draft")
+                        {
+                            <span class="text-warning">@row.TimecardStatusDisplay</span>
+                        }
+                        else
+                        {
+                            <span class="text-info">@row.TimecardStatusDisplay</span>
+                        }
+                    </td>
+                    <td>
+                        @if (row.TimecardStatus != "None")
+                        {
+                            <span>@row.TotalActualHours.ToString("0.00")h · @row.TotalLateMinutes min late · @row.ApprovedOvertimeHours.ToString("0.00")h OT</span>
+                            @if (row.UnexcusedAbsences > 0)
+                            {
+                                <br /><small class="text-warning">@row.UnexcusedAbsences absence(s)</small>
+                            }
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                    <td>@(row.PayrollStatus == "None" ? "—" : row.PayrollStatus)</td>
+                    <td>@(row.NetSalary?.ToString("C") ?? "—")</td>
+                    <td>
+                        <div class="d-flex flex-column gap-1">
+                            @if (row.CanSyncTimecard)
+                            {
+                                <form asp-action="SyncTimecard" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="employeeId" value="@row.EmployeeId" />
+                                    <input type="hidden" name="year" value="@Model.SelectedYear" />
+                                    <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                                    <button type="submit" class="btn btn-sm btn-hrms-outline">Generate</button>
+                                </form>
+                            }
+                            @if (row.CanFinalizeTimecard && row.TimecardId.HasValue)
+                            {
+                                <form asp-action="ApproveOvertime" method="post" class="d-flex gap-1 align-items-center">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="timecardId" value="@row.TimecardId" />
+                                    <input type="hidden" name="year" value="@Model.SelectedYear" />
+                                    <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                                    <label class="visually-hidden" for="overtime-@row.TimecardId">Approved overtime hours</label>
+                                    <input id="overtime-@row.TimecardId" name="approvedHours" type="number" min="0" max="@row.TotalOvertimeHours" step="0.01" value="@row.ApprovedOvertimeHours" class="form-control form-control-sm" aria-label="Approved overtime hours" />
+                                    <button type="submit" class="btn btn-sm btn-hrms-outline">Save OT</button>
+                                </form>
+                                <form asp-action="FinalizeTimecard" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="timecardId" value="@row.TimecardId" />
+                                    <input type="hidden" name="year" value="@Model.SelectedYear" />
+                                    <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                                    <button type="submit" class="btn btn-sm btn-hrms-outline">Finalize</button>
+                                </form>
+                            }
+                            @if (row.CanProcessPayroll && row.TimecardId.HasValue)
+                            {
+                                <form asp-action="ProcessPayroll" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="timecardId" value="@row.TimecardId" />
+                                    <input type="hidden" name="year" value="@Model.SelectedYear" />
+                                    <input type="hidden" name="month" value="@Model.SelectedMonth" />
+                                    <button type="submit" class="btn btn-sm btn-hrms-primary">Process</button>
+                                </form>
+                            }
+                            @if (row.PayrollId.HasValue)
+                            {
+                                <a class="btn btn-sm btn-hrms-outline" asp-action="HrDetails" asp-route-id="@row.PayrollId">View</a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

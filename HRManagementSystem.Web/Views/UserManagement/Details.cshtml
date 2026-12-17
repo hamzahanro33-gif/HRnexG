@@ -1,0 +1,77 @@
+@model UserAccountDetailsViewModel
+@{
+    ViewData["Title"] = "Account Details";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">Administration</p>
+            <h1 class="dashboard-title mb-2">@Model.Email</h1>
+            <p class="dashboard-subtitle mb-0">Login account details and access control</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-hrms-outline" asp-action="Index">Back to Users</a>
+            <a class="btn btn-hrms-primary" asp-action="Edit" asp-route-id="@Model.UserId">
+                <i class="bi bi-pencil me-1"></i>Manage Account
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Account Access</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Login Email</dt>
+                <dd class="col-sm-7">@Model.Email</dd>
+                <dt class="col-sm-5">System Role</dt>
+                <dd class="col-sm-7">@Model.SystemRole</dd>
+                <dt class="col-sm-5">Account Status</dt>
+                <dd class="col-sm-7">@(Model.IsActive ? "Active" : "Inactive")</dd>
+                <dt class="col-sm-5">Signed-in User</dt>
+                <dd class="col-sm-7">@(Model.IsCurrentUser ? "Yes — this is your account" : "No")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Linked Employee Profile</h5>
+            @if (Model.HasEmployeeProfile)
+            {
+                <dl class="row mb-3">
+                    <dt class="col-sm-5">Employee</dt>
+                    <dd class="col-sm-7">@Model.EmployeeName (@Model.EmployeeNumber)</dd>
+                    <dt class="col-sm-5">Department</dt>
+                    <dd class="col-sm-7">@Model.DepartmentName</dd>
+                </dl>
+                <a class="btn btn-hrms-outline btn-sm" asp-controller="Employee" asp-action="Details" asp-route-id="@Model.EmployeeId">
+                    Open Employee Record
+                </a>
+            }
+            else
+            {
+                <p class="dashboard-card-text mb-0">
+                    This account has no linked employee profile. It is used for system access only.
+                </p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-card mt-4">
+    <p class="dashboard-card-text mb-0">
+        Deactivating an account blocks login immediately.
+        When an employee profile is linked, its status is kept in sync with the account.
+    </p>
+</div>

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "HRnexG | People & Workforce",
+  "short_name": "HRnexG",
+  "description": "Human resources, attendance, leave and payroll management.",
+  "start_url": "/Dashboard/Index",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "icons": [
+    { "src": "/icons/hrnexg-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/hrnexg-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

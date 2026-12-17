@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="landing-hero text-center py-5">
+    <p class="dashboard-kicker mb-3">HRnexG · People Operations</p>
+    <h1 class="display-5 fw-semibold mb-3">Workforce, in good order.</h1>
+    <p class="lead landing-subtitle mx-auto mb-4">
+        Employee records, attendance, leave, and payroll in one secure workspace for your team.
+    </p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-hrms-primary btn-lg" asp-controller="Dashboard" asp-action="Index">Open Dashboard</a>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a class="btn btn-hrms-primary btn-lg" asp-area="Identity" asp-page="/Account/Login">Sign In</a>
+        </div>
+    }
+</section>
+
+<section class="row g-4 mt-2">
+    <div class="col-md-4">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title">Role-Based Security</h5>
+            <p class="dashboard-card-text">Admin, HR, Manager, and Employee portals with strict separation of duties.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title">Attendance to Payroll</h5>
+            <p class="dashboard-card-text">Reviewed attendance rolls into monthly timecards and payroll.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title">Leave Workflow</h5>
+            <p class="dashboard-card-text">Manager review followed by HR validation with balance and overlap checks.</p>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,145 @@
+@model EmployeeAttendanceViewModel
+@{
+    ViewData["Title"] = "My Attendance";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">Employee Portal</p>
+            <h1 class="dashboard-title mb-2">Daily Attendance</h1>
+            <p class="dashboard-subtitle mb-0">
+                @Model.EmployeeName · @Model.DepartmentName · Company time: @Model.LocalTimeDisplay (@Model.CompanyTimeZoneId)
+            </p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="Employee">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title">Clock Actions</h5>
+            <p class="dashboard-card-text">
+                Standard day: @Model.StandardDailyHours hrs · Start @Model.WorkDayStartTime · Grace @Model.LateGracePeriodMinutes min
+            </p>
+
+            @if (Model.CanClockIn)
+            {
+                <form asp-action="ClockIn" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-hrms-primary btn-lg">
+                        <i class="bi bi-play-circle me-2"></i>Clock In
+                    </button>
+                </form>
+            }
+            else if (Model.CanClockOut)
+            {
+                <form asp-action="ClockOut" method="post" class="d-grid">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-hrms-primary btn-lg">
+                        <i class="bi bi-stop-circle me-2"></i>Clock Out
+                    </button>
+                </form>
+            }
+            else if (Model.HasCompletedToday)
+            {
+                <span class="dashboard-card-status">Today's session completed</span>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title">Today</h5>
+            @if (Model.TodayRecord?.ClockInAt is not null)
+            {
+                <div class="row g-3">
+                    <div class="col-md-3"><strong>Clock In</strong><br />@Model.TodayRecord.ClockInAt?.ToString("HH:mm")</div>
+                    <div class="col-md-3"><strong>Clock Out</strong><br />@(Model.TodayRecord.ClockOutAt?.ToString("HH:mm") ?? "—")</div>
+                    <div class="col-md-2"><strong>Late</strong><br />@Model.TodayRecord.LateMinutes min</div>
+                    <div class="col-md-2"><strong>Hours</strong><br />@Model.TodayRecord.ActualHoursWorked.ToString("0.00")</div>
+                    <div class="col-md-2"><strong>Overtime</strong><br />@Model.TodayRecord.OvertimeHours.ToString("0.00")</div>
+                </div>
+            }
+            else
+            {
+                <p class="dashboard-card-text mb-0">No attendance recorded for today yet.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h5 class="dashboard-card-title mb-0">Monthly Summary (@Model.SelectedMonth/@Model.SelectedYear)</h5>
+        <form method="get" class="d-flex gap-2">
+            <input type="number" name="month" value="@Model.SelectedMonth" min="1" max="12" class="form-control form-control-sm" style="width: 90px;" />
+            <input type="number" name="year" value="@Model.SelectedYear" class="form-control form-control-sm" style="width: 110px;" />
+            <button type="submit" class="btn btn-hrms-outline btn-sm">Filter</button>
+        </form>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-3"><strong>Total Hours</strong><br />@Model.MonthlySummary.TotalActualHours.ToString("0.00")</div>
+        <div class="col-md-3"><strong>Late Minutes</strong><br />@Model.MonthlySummary.TotalLateMinutes</div>
+        <div class="col-md-3"><strong>Overtime Hours</strong><br />@Model.MonthlySummary.TotalOvertimeHours.ToString("0.00")</div>
+        <div class="col-md-3"><strong>Timecard</strong><br />
+            @if (Model.MonthlySummary.HasFinalizedTimecard)
+            {
+                <span class="text-success">Finalized</span>
+            }
+            else if (Model.MonthlySummary.HasDraftTimecard)
+            {
+                <span class="text-info">Draft linked</span>
+            }
+            else
+            {
+                <span>Not generated</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-card">
+    <h5 class="dashboard-card-title mb-3">Daily Records</h5>
+    <div class="table-responsive">
+        <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Hours</th>
+                    <th>Late</th>
+                    <th>Overtime</th>
+                    <th>Status</th>
+                    <th>Timecard</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var record in Model.MonthlyRecords)
+            {
+                <tr>
+                    <td>@record.WorkDate.ToString("dd MMM yyyy")</td>
+                    <td>@(record.ClockInAt?.ToString("HH:mm") ?? "—")</td>
+                    <td>@(record.ClockOutAt?.ToString("HH:mm") ?? "—")</td>
+                    <td>@record.ActualHoursWorked.ToString("0.00")</td>
+                    <td>@record.LateMinutes</td>
+                    <td>@record.OvertimeHours.ToString("0.00")</td>
+                    <td>@record.Status</td>
+                    <td>@(record.IsLinkedToTimecard ? "Linked" : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

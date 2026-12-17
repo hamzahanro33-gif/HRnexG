@@ -1,0 +1,64 @@
+@model EmployeePayslipsViewModel
+@{
+    ViewData["Title"] = "My Payslips";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">Employee Portal</p>
+            <h1 class="dashboard-title mb-2">My Payslips</h1>
+            <p class="dashboard-subtitle mb-0">@Model.EmployeeName · @Model.EmployeeNumber</p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="Employee">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="dashboard-card">
+    <h5 class="dashboard-card-title mb-3">Payroll history</h5>
+    @if (!Model.Payslips.Any())
+    {
+        <p class="dashboard-card-text mb-0">
+            No payslips yet. Payslips appear here after HR finalizes your monthly timecard and processes payroll.
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Net Salary</th>
+                        <th>Status</th>
+                        <th>Processed</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Payslips)
+                {
+                    <tr>
+                        <td>@item.PeriodDisplay</td>
+                        <td>@item.NetSalary.ToString("C")</td>
+                        <td>@item.Status</td>
+                        <td>@(item.ProcessedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</td>
+                        <td>
+                            <a class="btn btn-sm btn-hrms-primary" asp-action="Details" asp-route-id="@item.Id">View payslip</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

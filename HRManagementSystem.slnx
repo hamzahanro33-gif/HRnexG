@@ -1,0 +1,6 @@
+<Solution>
+  <Project DefaultStartup="true" Path="HRManagementSystem.Web/HRManagementSystem.Web.csproj" />
+  <Project Path="HRManagementSystem.Domain/HRManagementSystem.Domain.csproj" />
+  <Project Path="HRManagementSystem.Repository/HRManagementSystem.Repository.csproj" />
+  <Project Path="HRManagementSystem.Service/HRManagementSystem.Service.csproj" />
+</Solution>

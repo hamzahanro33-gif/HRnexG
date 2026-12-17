@@ -1,0 +1,222 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit Employee" : "Add Employee";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">HR Operations</p>
+            <h1 class="dashboard-title mb-2">@ViewData["Title"]</h1>
+            <p class="dashboard-subtitle mb-0">
+                @(Model.IsEdit ? "Changes below are saved to the employee profile and linked login account when you click Save." : "Create a login account and employee profile together.")
+            </p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-action="Index">Back to Employees</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="dashboard-card">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        @if (Model.IsEdit)
+        {
+            <input type="hidden" asp-for="Email" />
+        }
+
+        @if (Model.IsEdit)
+        {
+            <div class="col-12">
+                <div class="alert alert-hrms py-2 mb-0">
+                    <strong>Stored in the system and not editable here:</strong>
+                    Employee ID, login email, and hire date.
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="EmployeeNumber" class="form-label"></label>
+                <input asp-for="EmployeeNumber" class="form-control" readonly />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Login Email</label>
+                <div class="input-group">
+                    <input asp-for="AccountName" class="form-control" readonly />
+                    <span class="input-group-text">@EmployeeFormViewModel.CompanyEmailDomain</span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="HireDate" class="form-label"></label>
+                <input asp-for="HireDate" class="form-control" type="date" readonly />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Model.StatusOptions" class="form-select"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+                <small class="dashboard-card-text">Saved to the employee record and login account. Inactive users cannot sign in.</small>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" asp-items="Model.RoleOptions" class="form-select"></select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+                <small class="dashboard-card-text">Saved as the employee's system role after you click Save.</small>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-4">
+                <label class="form-label">Employee ID</label>
+                <input class="form-control" value="Assigned automatically on save" readonly />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AccountName" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="AccountName" class="form-control" placeholder="firstname.lastname" autocomplete="off" />
+                    <span class="input-group-text">@EmployeeFormViewModel.CompanyEmailDomain</span>
+                </div>
+                <small class="dashboard-card-text">Login with the full email, e.g. <strong>layla@company.com</strong></small>
+                <span asp-validation-for="AccountName" class="text-danger d-block"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="HireDate" class="form-label"></label>
+                <input asp-for="HireDate" class="form-control" type="date" />
+                <span asp-validation-for="HireDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Model.StatusOptions" class="form-select"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+                <small class="dashboard-card-text">Only <strong>Active</strong> employees can sign in.</small>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" asp-items="Model.RoleOptions" class="form-select"></select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+        }
+
+        <div class="col-md-4">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="DepartmentId" class="form-label"></label>
+            <select asp-for="DepartmentId" asp-items="Model.DepartmentOptions" class="form-select"></select>
+            <span asp-validation-for="DepartmentId" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="BaseSalary" class="form-label"></label>
+            <input asp-for="BaseSalary" class="form-control" />
+            <span asp-validation-for="BaseSalary" class="text-danger"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="AnnualLeaveBalance" class="form-label"></label>
+            <input asp-for="AnnualLeaveBalance" class="form-control" />
+            <span asp-validation-for="AnnualLeaveBalance" class="text-danger"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="SickLeaveBalance" class="form-label"></label>
+            <input asp-for="SickLeaveBalance" class="form-control" />
+            <span asp-validation-for="SickLeaveBalance" class="text-danger"></span>
+        </div>
+
+        @if (!Model.IsEdit)
+        {
+            <div class="col-md-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="dashboard-card password-change-panel p-3">
+                    <div class="form-check mb-2">
+                        <input asp-for="ChangePassword" class="form-check-input" id="changePasswordToggle" />
+                        <label asp-for="ChangePassword" class="form-check-label"></label>
+                    </div>
+                    <p class="dashboard-card-text mb-3" id="passwordUnchangedNote">
+                        The current login password stays the same. Check the box above only when you want to replace it in the system.
+                    </p>
+                    <div id="passwordChangeFields" class="row g-3 @(Model.ChangePassword ? string.Empty : "d-none")">
+                        <div class="col-md-4">
+                            <label asp-for="NewPassword" class="form-label"></label>
+                            <input asp-for="NewPassword"
+                                   class="form-control"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="NewPassword" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ConfirmNewPassword" class="form-label"></label>
+                            <input asp-for="ConfirmNewPassword"
+                                   class="form-control"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmNewPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-hrms-primary">
+                <i class="bi bi-save me-1"></i>@(Model.IsEdit ? "Save Changes" : "Create Employee")
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (Model.IsEdit)
+    {
+        <script>
+            (function () {
+                var toggle = document.getElementById('changePasswordToggle');
+                var fields = document.getElementById('passwordChangeFields');
+                var note = document.getElementById('passwordUnchangedNote');
+                if (!toggle || !fields) {
+                    return;
+                }
+
+                function syncPasswordSection() {
+                    var enabled = toggle.checked;
+                    fields.classList.toggle('d-none', !enabled);
+                    note.classList.toggle('d-none', enabled);
+                    fields.querySelectorAll('input').forEach(function (input) {
+                        input.disabled = !enabled;
+                        if (!enabled) {
+                            input.value = '';
+                        }
+                    });
+                }
+
+                toggle.addEventListener('change', syncPasswordSection);
+                syncPasswordSection();
+            })();
+        </script>
+    }
+}

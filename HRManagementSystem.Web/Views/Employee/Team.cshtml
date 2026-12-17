@@ -1,0 +1,61 @@
+@model TeamOverviewViewModel
+@{
+    ViewData["Title"] = "Team Overview";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">Manager Portal</p>
+            <h1 class="dashboard-title mb-2">Team Overview</h1>
+            <p class="dashboard-subtitle mb-0">Employees assigned to your department.</p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="Manager">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+else
+{
+    <div class="dashboard-card mb-3">
+        <h5 class="dashboard-card-title mb-1">@Model.DepartmentName</h5>
+        <p class="dashboard-card-text mb-0">@Model.TeamMembers.Count team member(s)</p>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var member in Model.TeamMembers)
+                {
+                    <tr>
+                        <td>@member.EmployeeNumber</td>
+                        <td>
+                            @member.FullName
+                            @if (member.IsDepartmentManager)
+                            {
+                                <span class="badge bg-info ms-1">You</span>
+                            }
+                        </td>
+                        <td>@member.Email</td>
+                        <td>@member.BaseSalary.ToString("N0")</td>
+                        <td>@(member.IsActive ? "Active" : "Inactive")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,152 @@
+@model ManagerAttendanceViewModel
+@{
+    ViewData["Title"] = "Attendance Review";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">Manager Portal</p>
+            <h1 class="dashboard-title mb-2">Attendance Review</h1>
+            <p class="dashboard-subtitle mb-0">
+                @if (!string.IsNullOrWhiteSpace(Model.DepartmentName))
+                {
+                    <span>@Model.DepartmentName · @Model.PeriodDisplay · Timezone: @Model.CompanyTimeZoneId</span>
+                }
+                else
+                {
+                    <span>Monitor daily attendance and lateness trends for your department team.</span>
+                }
+            </p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="Manager">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+else
+{
+    <div class="dashboard-card mb-4">
+        <h5 class="dashboard-card-title mb-3">What you are reviewing</h5>
+        <p class="dashboard-card-text mb-0">
+            This page shows your department's clock-in/out records for the selected month.
+            Employee totals are sorted by lateness so you can spot trends quickly.
+            For monthly summaries and export, use <a asp-controller="DepartmentReports" asp-action="Index">Department Reports</a>.
+        </p>
+    </div>
+
+    <div class="dashboard-card mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">Month</label>
+                <input type="number" name="month" value="@Model.SelectedMonth" min="1" max="12" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Year</label>
+                <input type="number" name="year" value="@Model.SelectedYear" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-hrms-primary">Apply Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Total Hours</h6><p class="display-6 mb-0">@Model.DepartmentSummary.TotalActualHours.ToString("0.00")</p></div></div>
+        <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Late Minutes</h6><p class="display-6 mb-0">@Model.DepartmentSummary.TotalLateMinutes</p></div></div>
+        <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Overtime Hours</h6><p class="display-6 mb-0">@Model.DepartmentSummary.TotalOvertimeHours.ToString("0.00")</p></div></div>
+        <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Completed Entries</h6><p class="display-6 mb-0">@Model.DepartmentSummary.CompletedDays</p></div></div>
+    </div>
+
+    <div class="dashboard-card mb-4">
+        <h5 class="dashboard-card-title mb-3">Team lateness trends — @Model.PeriodDisplay</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Days</th>
+                        <th>Hours</th>
+                        <th>Late (min)</th>
+                        <th>Overtime (h)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (!Model.EmployeeSummaries.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center dashboard-card-text">No completed attendance records for your team this month.</td>
+                    </tr>
+                }
+                @foreach (var row in Model.EmployeeSummaries)
+                {
+                    <tr>
+                        <td>@row.EmployeeName<br /><small class="dashboard-card-text-muted">@row.EmployeeNumber</small></td>
+                        <td>@row.CompletedDays</td>
+                        <td>@row.TotalActualHours.ToString("0.00")</td>
+                        <td>
+                            @if (row.TotalLateMinutes > 0)
+                            {
+                                <span class="text-warning">@row.TotalLateMinutes</span>
+                            }
+                            else
+                            {
+                                <span>0</span>
+                            }
+                        </td>
+                        <td>@row.TotalOvertimeHours.ToString("0.00")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h5 class="dashboard-card-title mb-3">Daily records</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Date</th>
+                        <th>Clock In</th>
+                        <th>Clock Out</th>
+                        <th>Hours</th>
+                        <th>Late</th>
+                        <th>Overtime</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (!Model.Records.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center dashboard-card-text">No attendance records for this period.</td>
+                    </tr>
+                }
+                @foreach (var row in Model.Records)
+                {
+                    <tr>
+                        <td>@row.EmployeeName<br /><small class="dashboard-card-text-muted">@row.EmployeeNumber</small></td>
+                        <td>@row.WorkDate.ToString("dd MMM yyyy")</td>
+                        <td>@(row.ClockInAt?.ToString("HH:mm") ?? "—")</td>
+                        <td>@(row.ClockOutAt?.ToString("HH:mm") ?? "—")</td>
+                        <td>@row.ActualHoursWorked.ToString("0.00")</td>
+                        <td>@row.LateMinutes</td>
+                        <td>@row.OvertimeHours.ToString("0.00")</td>
+                        <td>@row.Status</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

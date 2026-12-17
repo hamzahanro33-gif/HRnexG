@@ -1,0 +1,100 @@
+@model DepartmentFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit Department" : "Add Department";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">HR Operations</p>
+            <h1 class="dashboard-title mb-2">@ViewData["Title"]</h1>
+            <p class="dashboard-subtitle mb-0">
+                @(Model.IsEdit
+                    ? "Changes below are saved to the department record when you click Save."
+                    : "Create a new organizational unit in the system.")
+            </p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-action="Index">Back to Departments</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="dashboard-card">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        @if (Model.IsEdit)
+        {
+            <input type="hidden" asp-for="Code" />
+            <div class="col-12">
+                <div class="alert alert-hrms py-2 mb-0">
+                    <strong>Stored in the system and not editable here:</strong>
+                    Department ID@(Model.IsSystemDepartment ? " (system department)" : "").
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" readonly />
+            </div>
+        }
+        else
+        {
+            <div class="col-md-3">
+                <label class="form-label">Department ID</label>
+                <input class="form-control" value="Assigned automatically on save" readonly />
+            </div>
+        }
+
+        <div class="col-md-@(Model.IsEdit ? "5" : "5")">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="Model.StatusOptions" class="form-select"></select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+            @if (Model.IsEdit)
+            {
+                <small class="dashboard-card-text">Inactive departments cannot have a manager assigned.</small>
+            }
+            else
+            {
+                <small class="dashboard-card-text">New departments must be saved as Active.</small>
+            }
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        @if (Model.IsEdit)
+        {
+            <div class="col-md-8">
+                <label asp-for="ManagerId" class="form-label"></label>
+                <select asp-for="ManagerId" asp-items="Model.ManagerOptions" class="form-select"></select>
+                <small class="dashboard-card-text">
+                    Shows every active employee as <strong>name — system role</strong>.
+                    Employees from other departments include the department name in parentheses.
+                    Saving assigns the manager, moves them into this department if needed, and sets their system role to Manager.
+                </small>
+            </div>
+        }
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-hrms-primary">
+                <i class="bi bi-save me-1"></i>@(Model.IsEdit ? "Save Changes" : "Create Department")
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

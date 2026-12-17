@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "Web Application",
+    "Projects": [
+      {
+        "Path": "HRManagementSystem.Web\\HRManagementSystem.Web.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

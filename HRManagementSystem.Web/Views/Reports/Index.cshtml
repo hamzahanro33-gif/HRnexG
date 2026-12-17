@@ -1,0 +1,149 @@
+@model SystemReportsViewModel
+@{
+    ViewData["Title"] = "System Reports";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">Administration</p>
+            <h1 class="dashboard-title mb-2">System Reports</h1>
+            <p class="dashboard-subtitle mb-0">@Model.PeriodDisplay · Cross-department workforce, leave, attendance, and payroll analytics</p>
+        </div>
+        <a class="btn btn-hrms-outline" asp-controller="Dashboard" asp-action="Admin">Back to Dashboard</a>
+    </div>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-hrms">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="dashboard-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">Month</label>
+            <input type="number" name="month" value="@Model.SelectedMonth" min="1" max="12" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Year</label>
+            <input type="number" name="year" value="@Model.SelectedYear" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-hrms-primary">Apply Filter</button>
+        </div>
+    </form>
+</div>
+
+<h5 class="dashboard-card-title mb-3">Workforce &amp; Access</h5>
+<div class="row g-4 mb-4">
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Employees</h6><p class="display-6 mb-0">@Model.TotalEmployees</p><small class="dashboard-card-text">@Model.ActiveEmployees active</small></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Login Accounts</h6><p class="display-6 mb-0">@Model.TotalUsers</p><small class="dashboard-card-text">@Model.ActiveUsers active</small></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Admin</h6><p class="display-6 mb-0">@Model.AdminUsers</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">HR</h6><p class="display-6 mb-0">@Model.HrUsers</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Managers</h6><p class="display-6 mb-0">@Model.ManagerUsers</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Employees</h6><p class="display-6 mb-0">@Model.EmployeeRoleUsers</p></div></div>
+</div>
+
+<h5 class="dashboard-card-title mb-3">Leave Pipeline</h5>
+<div class="row g-4 mb-4">
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Pending Manager</h6><p class="display-6 mb-0">@Model.LeavePendingManager</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Pending HR</h6><p class="display-6 mb-0">@Model.LeavePendingHr</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Approved</h6><p class="display-6 mb-0">@Model.LeaveApproved</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Rejected</h6><p class="display-6 mb-0">@Model.LeaveRejected</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Total Requests</h6><p class="display-6 mb-0">@Model.LeaveTotal</p></div></div>
+    <div class="col-md-2"><div class="dashboard-card"><h6 class="dashboard-card-title">Approved Days</h6><p class="display-6 mb-0">@Model.LeaveApprovedDaysThisMonth.ToString("0.##")</p><small class="dashboard-card-text">This month</small></div></div>
+</div>
+
+<h5 class="dashboard-card-title mb-3">Attendance — @Model.PeriodDisplay</h5>
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Total Hours</h6><p class="display-6 mb-0">@Model.AttendanceTotalHours.ToString("0.00")</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Late Minutes</h6><p class="display-6 mb-0">@Model.AttendanceLateMinutes</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Overtime Hours</h6><p class="display-6 mb-0">@Model.AttendanceOvertimeHours.ToString("0.00")</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Staff with Records</h6><p class="display-6 mb-0">@Model.AttendanceEmployeesWithRecords</p></div></div>
+</div>
+
+<h5 class="dashboard-card-title mb-3">Payroll — @Model.PeriodDisplay</h5>
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Draft Timecards</h6><p class="display-6 mb-0">@Model.PayrollDraftTimecards</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Ready to Process</h6><p class="display-6 mb-0">@Model.PayrollReadyToProcess</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Processed</h6><p class="display-6 mb-0">@Model.PayrollProcessed</p></div></div>
+    <div class="col-md-3"><div class="dashboard-card"><h6 class="dashboard-card-title">Total Net Pay</h6><p class="display-6 mb-0">@Model.PayrollTotalNet.ToString("C")</p></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Department Summary</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-striped table-borderless align-middle mb-0 hrms-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Department</th>
+                            <th>Manager</th>
+                            <th>Employees</th>
+                            <th>Active</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var dept in Model.Departments)
+                    {
+                        <tr>
+                            <td>@dept.Code</td>
+                            <td>@dept.Name</td>
+                            <td>@dept.ManagerName</td>
+                            <td>@dept.EmployeeCount</td>
+                            <td>@dept.ActiveEmployeeCount</td>
+                            <td>@(dept.IsActive ? "Active" : "Inactive")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Recent System Activity</h5>
+            @if (!Model.RecentActivity.Any())
+            {
+                <p class="dashboard-card-text mb-0">No recent activity recorded yet.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                @foreach (var item in Model.RecentActivity)
+                {
+                    <li class="mb-3 pb-3 border-bottom border-secondary">
+                        <div class="d-flex justify-content-between gap-2 mb-1">
+                            <strong>@item.Category</strong>
+                            <small class="dashboard-card-text-muted">@item.OccurredAt.ToString("dd MMM yyyy HH:mm")</small>
+                        </div>
+                        <span class="dashboard-card-text">@item.Description</span>
+                    </li>
+                }
+                </ul>
+            }
+            <p class="dashboard-card-text mt-3 mb-0">
+                Activity is derived from leave submissions, payroll processing, and employee profile creation timestamps.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-card">
+    <p class="dashboard-card-text mb-2"><strong>Quick links</strong></p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-hrms-outline" asp-controller="UserManagement" asp-action="Index">User Management</a>
+        <a class="btn btn-sm btn-hrms-outline" asp-controller="Employee" asp-action="Index">Employees</a>
+        <a class="btn btn-sm btn-hrms-outline" asp-controller="Leave" asp-action="HrIndex">Leave Approval</a>
+        <a class="btn btn-sm btn-hrms-outline" asp-controller="Attendance" asp-action="HrIndex" asp-route-year="@Model.SelectedYear" asp-route-month="@Model.SelectedMonth">Attendance</a>
+        <a class="btn btn-sm btn-hrms-outline" asp-controller="Payroll" asp-action="HrIndex" asp-route-year="@Model.SelectedYear" asp-route-month="@Model.SelectedMonth">Payroll</a>
+    </div>
+</div>

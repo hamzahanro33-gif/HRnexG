@@ -1,0 +1,89 @@
+@model EmployeeDetailsViewModel
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<section class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <p class="dashboard-kicker mb-2">HR Operations</p>
+            <h1 class="dashboard-title mb-2">@Model.FullName</h1>
+            <p class="dashboard-subtitle mb-0">Complete employment record for @Model.EmployeeNumber</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-hrms-outline" asp-action="Index">Back to Employees</a>
+            <a class="btn btn-hrms-primary" asp-action="Edit" asp-route-id="@Model.Id">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Personal Information</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Employee ID</dt>
+                <dd class="col-sm-7">@Model.EmployeeNumber</dd>
+                <dt class="col-sm-5">First Name</dt>
+                <dd class="col-sm-7">@Model.FirstName</dd>
+                <dt class="col-sm-5">Last Name</dt>
+                <dd class="col-sm-7">@Model.LastName</dd>
+                <dt class="col-sm-5">Login Email</dt>
+                <dd class="col-sm-7">@Model.Email</dd>
+                <dt class="col-sm-5">Phone</dt>
+                <dd class="col-sm-7">@(Model.PhoneNumber ?? "—")</dd>
+                <dt class="col-sm-5">Hire Date</dt>
+                <dd class="col-sm-7">@Model.HireDate.ToString("dd MMM yyyy")</dd>
+                <dt class="col-sm-5">Status</dt>
+                <dd class="col-sm-7">@(Model.IsActive ? "Active" : "Inactive")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="dashboard-card h-100">
+            <h5 class="dashboard-card-title mb-3">Organization & Access</h5>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Department</dt>
+                <dd class="col-sm-7">@Model.DepartmentName (@Model.DepartmentCode)</dd>
+                <dt class="col-sm-5">System Role</dt>
+                <dd class="col-sm-7">@Model.SystemRole</dd>
+                <dt class="col-sm-5">Department Manager</dt>
+                <dd class="col-sm-7">
+                    @if (Model.IsDepartmentManager)
+                    {
+                        <span>Yes — @Model.ManagedDepartmentName</span>
+                    }
+                    else
+                    {
+                        <span>No</span>
+                    }
+                </dd>
+                <dt class="col-sm-5">Record Created</dt>
+                <dd class="col-sm-7">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
+                <dt class="col-sm-5">Last Updated</dt>
+                <dd class="col-sm-7">@(Model.UpdatedAt?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "—")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="dashboard-card">
+            <h5 class="dashboard-card-title mb-3">Compensation & Leave</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <strong>Base Salary</strong><br />
+                    @Model.BaseSalary.ToString("N0")
+                </div>
+                <div class="col-md-4">
+                    <strong>Annual Leave Balance</strong><br />
+                    @Model.AnnualLeaveBalance days
+                </div>
+                <div class="col-md-4">
+                    <strong>Sick Leave Balance</strong><br />
+                    @Model.SickLeaveBalance days
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
